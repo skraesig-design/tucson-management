@@ -344,11 +344,25 @@ meet = home[home.index('<section class="meet"'):home.index('</section>', home.in
 meet = meet.replace('href="contact/index.html"', 'href="../contact/index.html"').replace('src="img/', 'src="../img/')
 phil_list = home[home.index('<ul class="principles">'):home.index('</ul>', home.index('<ul class="principles">')) + 5]
 philosophy = f'''<main id="top">
-  {page_hero('Our <span>philosophy</span>', 'Our pride comes from making your life easier.', 'Philosophy', 25)}
+  {page_hero('Our <span>philosophy</span>', 'The commitments you can expect when you choose Tucson Management.', 'Philosophy', 25)}
   <section class="philosophy" aria-label="Principles">
     <div class="wrap">
       <p class="eyebrow">What we believe</p>
       {phil_list}
+    </div>
+  </section>
+  <section class="places" aria-labelledby="promise-title">
+    <div class="wrap">
+      <div class="head"><div><p class="eyebrow">Our promise to you</p><h2 id="promise-title">The principles our business runs on</h2></div></div>
+      <div class="services">
+        <div class="service"><h3>Reliability</h3><p>When you call us, we call back. When we make a promise, we keep it. You can always count on us to come through when you need us.</p></div>
+        <div class="service"><h3>Extra mile</h3><p>We work hard to make sure your experience is easy. We approach every challenge with the best people and tools we have.</p></div>
+        <div class="service"><h3>Integrity</h3><p>We want our name to mean trust. That is why we strive to treat every person we serve with honesty and respect. When you work with Tucson Management, you know we mean what we say.</p></div>
+        <div class="service"><h3>Fairness</h3><p>The rental process can feel stacked against you, no matter what role you're playing. We try our hardest to make sure everyone we work with is treated fairly. And we always follow Arizona State Law.</p></div>
+        <div class="service"><h3>Patience</h3><p>Our 25 years of experience means we've seen it all. We have the perseverance and staying power to deal with the most difficult aspects, so you don't have to.</p></div>
+        <div class="service"><h3>Professionalism</h3><p>As part of the Realty Executives family of real estate agencies, we have a standard of service to uphold. We strive to be a company that you want to do business with. So we make sure every renter, owner, agent, and broker gets the full benefit of our experience.</p></div>
+      </div>
+      <p style="margin:32px 0 0">Contact us today, and we will do what it takes to earn your trust. <a class="textlink" href="../contact/index.html">Contact us</a></p>
     </div>
   </section>
   {meet}
