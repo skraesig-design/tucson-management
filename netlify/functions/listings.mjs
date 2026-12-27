@@ -54,7 +54,9 @@ function toListing(u, propsById) {
   const prop = propsById[pick(u, 'property', 'propertyId', 'property.id')] || {};
   const own = pick(u, 'address') || {};
   const addr = (u.addressSameAsProperty || !pick(own, 'city', 'street1')) ? (pick(prop, 'address') || own) : own;
-  const pics = [].concat(pick(u, 'pictures', 'listing.pictures', 'listing.photos', 'photos') || []).sort((a, b) => ((a && a.rank) || 0) - ((b && b.rank) || 0));
+  const byRank = (arr) => [].concat(arr || []).sort((a, b) => ((a && a.rank) || 0) - ((b && b.rank) || 0));
+  // Unit photos first, then the property's photos (DoorLoop keeps photos at both levels).
+  const pics = byRank(pick(u, 'pictures', 'listing.pictures', 'listing.photos', 'photos')).concat(byRank(pick(prop, 'pictures', 'photos')));
   const photo = Array.isArray(pics)
     ? pics.map((p) => (typeof p === 'string' ? p : pick(p, 'url', 'fileUrl', 'thumbnailUrl', 'src'))).find((x) => typeof x === 'string' && /^https:\/\//.test(x) && !/\/(undefined|null)(\/|$|\?)/.test(x))
     : undefined;
@@ -85,20 +87,7 @@ export default async (req) => {
       const all = await getAll('/units', key);
       const counts = { units: all.length, active: all.filter((u) => pick(u, 'active') !== false).length, listed: all.filter(isListed).length,
         withPictures: all.filter((u) => (pick(u, 'pictures') || []).length).length };
-      const sample = all.find(isListed) || all[0];
-      const props = await getAll('/properties', key).catch(() => []);
-      const propsById = Object.fromEntries(props.map((p) => [String(pick(p, 'id', '_id')), p]));
-      const host = (x) => { try { const h = new URL(x).hostname; return h; } catch { return 'not-a-url'; } };
-      const picInfo = (arr) => [].concat(arr || []).map((p) => ({
-        keys: p && typeof p === 'object' ? Object.keys(p) : typeof p,
-        url: p && p.url ? { host: host(p.url), hasUndefined: /undefined|null/.test(p.url), length: p.url.length } : null,
-        hasFileId: !!(p && p.fileId),
-      }));
-      const listedPictures = all.filter(isListed).map((u, i) => {
-        const prop = propsById[pick(u, 'property')] || {};
-        return { n: i + 1, unitPictures: picInfo(u.pictures), propertyPictures: picInfo(prop.pictures), propertyKeys: Object.keys(prop) };
-      });
-      return new Response(JSON.stringify({ configured: true, ok: true, counts, listedPictures }, null, 1), { headers: noStore });
+      return new Response(JSON.stringify({ configured: true, ok: true, counts }, null, 1), { headers: noStore });
     } catch (e) {
       return new Response(JSON.stringify({ configured: true, ok: false, error: String(e.message).slice(0, 120) }), { headers: noStore });
     }
