@@ -45,6 +45,9 @@ async function getAll(path, key) {
 const num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
 
 function isListed(u) {
+  // DoorLoop's List/Unlist toggle sets the unit's top-level `listed`; rentalApplicationListing only controls applications.
+  if ('listed' in u || 'listing' in u) return u.listed === true;
+  if (u.rentalApplicationListing) return false;
   const flag = pick(u, 'rentalApplicationListing.activeListing', 'listing.activeListing', 'listing.isListed', 'listing.active', 'activeListing', 'isListed', 'listed');
   if (flag !== undefined) return flag === true || flag === 'true';
   return false;
@@ -87,16 +90,7 @@ export default async (req) => {
       const all = await getAll('/units', key);
       const counts = { units: all.length, active: all.filter((u) => pick(u, 'active') !== false).length, listed: all.filter(isListed).length,
         withPictures: all.filter((u) => (pick(u, 'pictures') || []).length).length };
-      // Listing flags only: booleans and dates are shown, other values only as their type.
-      const props = await getAll('/properties', key).catch(() => []);
-      const propsById = Object.fromEntries(props.map((p) => [String(pick(p, 'id', '_id')), p]));
-      const safe = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k,
-        typeof v === 'boolean' || (typeof v === 'string' && /^\d{4}-\d\d-\d\d/.test(v)) ? v : Array.isArray(v) ? 'array' : typeof v]));
-      const units = all.filter(isListed).map((u) => {
-        const prop = propsById[pick(u, 'property')] || {};
-        return { property: pick(prop, 'name') || null, unitTop: safe(u), listing: safe(u.rentalApplicationListing), propertyTop: safe(prop) };
-      });
-      return new Response(JSON.stringify({ configured: true, ok: true, counts, units }, null, 1), { headers: noStore });
+      return new Response(JSON.stringify({ configured: true, ok: true, counts }, null, 1), { headers: noStore });
     } catch (e) {
       return new Response(JSON.stringify({ configured: true, ok: false, error: String(e.message).slice(0, 120) }), { headers: noStore });
     }
