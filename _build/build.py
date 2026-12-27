@@ -382,7 +382,7 @@ pages['philosophy/index.html'] = doc('Philosophy · Tucson Management', 'What Tu
 # ---------------- Contact ----------------
 contact_sec = home[home.index('<section class="contact"'):home.index('</section>', home.index('<section class="contact"')) + 10]
 contact_sec = contact_sec.replace('<p class="eyebrow">Contact</p>\n        <h2 id="contact-title">Let\'s talk</h2>',
-                                  '<p class="eyebrow">Two lines, seven days</p>\n        <h2 id="contact-title">Call, email or write</h2>')
+                                  '<p class="eyebrow">Open seven days</p>\n        <h2 id="contact-title">We\'d love to hear from you</h2>')
 contact = f'''<main id="top">
   {page_hero('Let\'s <span>talk</span>', 'So let\'s talk about how we can protect your portfolio, or find your next home.', 'Contact', 26)}
   {contact_sec}
