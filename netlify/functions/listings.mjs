@@ -62,7 +62,7 @@ function toListing(u, propsById) {
     : undefined;
   return {
     id: String(pick(u, 'id', '_id') || ''),
-    title: pick(u, 'listing.title', 'name') || pick(prop, 'name') || 'Rental home',
+    title: pick(prop, 'name') || pick(addr, 'street1', 'street') || pick(u, 'listing.title', 'name') || 'Rental home',
     area: pick(addr, 'city') || 'Tucson',
     street: pick(addr, 'street1', 'street', 'line1') || '',
     rent: num(pick(u, 'rentalApplicationListing.rent', 'listing.rent', 'listing.price', 'marketRent', 'rent')),
