@@ -56,7 +56,7 @@ function toListing(u, propsById) {
   const addr = (u.addressSameAsProperty || !pick(own, 'city', 'street1')) ? (pick(prop, 'address') || own) : own;
   const pics = [].concat(pick(u, 'pictures', 'listing.pictures', 'listing.photos', 'photos') || []).sort((a, b) => ((a && a.rank) || 0) - ((b && b.rank) || 0));
   const photo = Array.isArray(pics)
-    ? pics.map((p) => (typeof p === 'string' ? p : pick(p, 'url', 'fileUrl', 'thumbnailUrl', 'src'))).find((x) => typeof x === 'string' && /^https:\/\//.test(x))
+    ? pics.map((p) => (typeof p === 'string' ? p : pick(p, 'url', 'fileUrl', 'thumbnailUrl', 'src'))).find((x) => typeof x === 'string' && /^https:\/\//.test(x) && !/\/(undefined|null)(\/|$|\?)/.test(x))
     : undefined;
   return {
     id: String(pick(u, 'id', '_id') || ''),
