@@ -55,71 +55,10 @@
   <section class="places" style="padding-top:clamp(8px,2vw,24px)" aria-labelledby="list-title">
     <div class="wrap">
       <div class="rent-bar">
-        <strong id="list-title">Available now · <span id="rent-count">6 homes</span></strong>
-        <span class="note">These are example listings. Current homes will appear here once listings are connected.</span>
+        <strong id="list-title">Available now · <span id="rent-count">Loading…</span></strong>
       </div>
-      <div class="listings">
-        <article class="listing" data-price="2350" data-beds="3" data-baths="2">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="golden:adobe" data-seed="61" data-src="../img/photos/casas-adobes.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">Casas Adobes</span>
-            <div class="price">$2,350<small> / month</small></div>
-            <h3>Tile-roof home with a desert garden</h3>
-            <div class="specs"><span>3 beds</span><span>2 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-        <article class="listing" data-price="1450" data-beds="2" data-baths="1">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="morning:adobe" data-seed="62" data-src="../img/photos/university.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">University &amp; Central</span>
-            <div class="price">$1,450<small> / month</small></div>
-            <h3>Bright apartment near campus</h3>
-            <div class="specs"><span>2 beds</span><span>1 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-        <article class="listing" data-price="2950" data-beds="4" data-baths="3">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="day:modern" data-seed="63" data-src="../img/photos/oro-valley.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">Oro Valley</span>
-            <div class="price">$2,950<small> / month</small></div>
-            <h3>Home with a covered patio and pool</h3>
-            <div class="specs"><span>4 beds</span><span>3 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-        <article class="listing" data-price="2650" data-beds="3" data-baths="2">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="dusk:modern" data-seed="64" data-src="../img/photos/sabino-canyon.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">Sabino Canyon</span>
-            <div class="price">$2,650<small> / month</small></div>
-            <h3>Loft-style home near the canyon trails</h3>
-            <div class="specs"><span>3 beds</span><span>2 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-        <article class="listing" data-price="2150" data-beds="3" data-baths="2">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="golden:modern" data-seed="65" data-src="../img/photos/drexel-heights.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">Drexel Heights</span>
-            <div class="price">$2,150<small> / month</small></div>
-            <h3>Adobe home with a walled courtyard</h3>
-            <div class="specs"><span>3 beds</span><span>2 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-        <article class="listing" data-price="3400" data-beds="4" data-baths="3">
-          <div class="ph" role="img" aria-label="Example rental home" data-scene="morning:adobe" data-seed="66" data-src="../img/photos/catalina-foothills.jpg"></div>
-          <div class="body">
-            <span class="loc place-loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">Catalina Foothills</span>
-            <div class="price">$3,400<small> / month</small></div>
-            <h3>Foothills home with a mountain view</h3>
-            <div class="specs"><span>4 beds</span><span>3 baths</span></div>
-            <div class="tagrow"><span class="pill">For rent</span><span class="pill alt">Example</span></div>
-          </div>
-        </article>
-      </div>
+      <div class="listings" id="listings" data-src="/.netlify/functions/listings" aria-live="polite"></div>
+      <p id="rent-none" class="note" hidden style="margin-top:20px">There are no homes listed right now. Call the tenant line at (520) 440-6342 and we'll tell you what's coming up.</p>
       <p id="rent-empty" class="note" hidden style="margin-top:20px">No homes match those filters. Try a higher price or fewer beds, or call us and we'll tell you what's coming up.</p>
     </div>
   </section>

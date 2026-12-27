@@ -183,11 +183,10 @@ rentals = f'''<main id="top">
   <section class="places" style="padding-top:clamp(8px,2vw,24px)" aria-labelledby="list-title">
     <div class="wrap">
       <div class="rent-bar">
-        <strong id="list-title">Available now · <span id="rent-count">6 homes</span></strong>
-        <span class="note">These are example listings. Current homes will appear here once listings are connected.</span>
+        <strong id="list-title">Available now · <span id="rent-count">Loading…</span></strong>
       </div>
-      <div class="listings">{cards}
-      </div>
+      <div class="listings" id="listings" data-src="/.netlify/functions/listings" aria-live="polite"></div>
+      <p id="rent-none" class="note" hidden style="margin-top:20px">There are no homes listed right now. Call the tenant line at {TENANT_TEL} and we'll tell you what's coming up.</p>
       <p id="rent-empty" class="note" hidden style="margin-top:20px">No homes match those filters. Try a higher price or fewer beds, or call us and we'll tell you what's coming up.</p>
     </div>
   </section>

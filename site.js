@@ -20,26 +20,53 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
   });
 
-  /* Rentals filter */
+  /* Rentals: real DoorLoop listings via the Netlify function, then filters */
   var rf = document.getElementById('rent-filter');
-  if (rf) {
+  var box = document.getElementById('listings');
+  if (rf && box) {
     var saved = recall('tm-search');
     if (saved) { try { var v = JSON.parse(saved); ['q', 'price', 'beds', 'baths'].forEach(function (k) { if (v[k] && rf[k]) rf[k].value = v[k]; }); } catch (e) {} store('tm-search', ''); }
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.listing'));
     var count = document.getElementById('rent-count');
+    var none = document.getElementById('rent-none');
+    var empty = document.getElementById('rent-empty');
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var scenes = ['golden:adobe', 'morning:modern', 'dusk:adobe', 'day:modern'];
+    function card(l, i) {
+      var pic = l.photo ? '<div class="ph" role="img" aria-label="' + esc(l.title) + '" data-scene="' + scenes[i % 4] + '" data-seed="' + (70 + i) + '" data-src="' + esc(l.photo) + '"></div>'
+                        : '<div class="ph" role="img" aria-label="Illustration of a desert home" data-scene="' + scenes[i % 4] + '" data-seed="' + (70 + i) + '"></div>';
+      var specs = [];
+      if (l.beds != null) specs.push('<span>' + l.beds + ' beds</span>');
+      if (l.baths != null) specs.push('<span>' + l.baths + ' baths</span>');
+      if (l.size) specs.push('<span>' + Number(l.size).toLocaleString() + ' sq ft</span>');
+      var avail = l.available ? new Date(l.available) : null;
+      var tag = avail && !isNaN(avail) && avail > new Date() ? 'Available ' + avail.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Available now';
+      return '<article class="listing" data-price="' + (l.rent || 0) + '" data-beds="' + (l.beds || 0) + '" data-baths="' + (l.baths || 0) + '">' + pic +
+        '<div class="body"><span class="loc" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600">' + esc(l.area) + '</span>' +
+        (l.rent ? '<div class="price">$' + Number(l.rent).toLocaleString() + '<small> / month</small></div>' : '') +
+        '<h3>' + esc(l.title) + '</h3>' + (l.street ? '<p style="margin:0;font-size:14px;color:var(--muted)">' + esc(l.street) + '</p>' : '') +
+        '<div class="specs">' + specs.join('') + '</div><div class="tagrow"><span class="pill">' + tag + '</span></div></div></article>';
+    }
     function applyFilter() {
+      var cards = Array.prototype.slice.call(box.querySelectorAll('.listing'));
+      if (!cards.length) return;
       var q = rf.q.value.trim().toLowerCase(), price = parseInt((rf.price.value || '').replace(/[^0-9]/g, ''), 10) || Infinity;
       var beds = parseInt(rf.beds.value, 10) || 0, baths = parseInt(rf.baths.value, 10) || 0, shown = 0;
       cards.forEach(function (c) {
-        var ok = (!q || c.textContent.toLowerCase().indexOf(q) > -1) && +c.dataset.price <= price && +c.dataset.beds >= beds && +c.dataset.baths >= baths;
+        var ok = (!q || c.textContent.toLowerCase().indexOf(q) > -1) && (+c.dataset.price || 0) <= price && +c.dataset.beds >= beds && +c.dataset.baths >= baths;
         c.hidden = !ok; if (ok) shown++;
       });
       count.textContent = shown === 1 ? '1 home' : shown + ' homes';
-      document.getElementById('rent-empty').hidden = shown > 0;
+      empty.hidden = shown > 0;
     }
     rf.addEventListener('submit', function (e) { e.preventDefault(); applyFilter(); });
     rf.addEventListener('change', applyFilter);
-    applyFilter();
+    fetch(box.dataset.src).then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d && d.listings) || [];
+      if (!list.length) { count.textContent = '0 homes'; none.hidden = false; return; }
+      box.innerHTML = list.map(card).join('');
+      window.__paintScenes && window.__paintScenes(box);
+      applyFilter();
+    }).catch(function () { count.textContent = '0 homes'; none.hidden = false; });
   }
 
   /* Carousel arrows */
@@ -186,6 +213,7 @@
     if (mode === 'band') { el.innerHTML = inner; } else { el.innerHTML = '<div class="ph-in">' + inner + '</div>'; }
   }
   document.querySelectorAll('.ph[data-scene]').forEach(function (el) { fill(el, 400, 340); });
+  window.__paintScenes = function (root) { root.querySelectorAll('.ph[data-scene]').forEach(function (el) { fill(el, 400, 340); }); };
   document.querySelectorAll('[data-band]').forEach(function (el) { fill(el, 1440, 760, 'band'); });
 
   /* Hero: separate layers so each can drift at its own speed */
