@@ -337,3 +337,13 @@ body:has(.search.dock) footer { padding-bottom: 124px; }
 
 .sent.err { border-left-color: var(--red); }
 .form .btn:disabled { opacity: .7; cursor: wait; }
+
+/* Footer logos 15% larger */
+.logos .logo-row img { height: min(64px, 6.9vw); }
+.logos .logo-row img.sq { height: min(69px, 7.4vw); }
+.logos .logo-row img.tar { height: min(45px, 4.8vw); }
+@media (max-width: 760px) {
+  .logos .logo-row img { height: auto; max-height: 53px; }
+  .logos .logo-row img.sq { height: auto; max-height: 58px; }
+  .logos .logo-row img.tar { height: auto; max-height: 39px; }
+}
