@@ -45,15 +45,16 @@ async function getAll(path, key) {
 const num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
 
 function isListed(u) {
-  const flag = pick(u, 'listing.activeListing', 'listing.isListed', 'listing.active', 'activeListing', 'isListed', 'listed');
+  const flag = pick(u, 'rentalApplicationListing.activeListing', 'listing.activeListing', 'listing.isListed', 'listing.active', 'activeListing', 'isListed', 'listed');
   if (flag !== undefined) return flag === true || flag === 'true';
   return false;
 }
 
 function toListing(u, propsById) {
   const prop = propsById[pick(u, 'property', 'propertyId', 'property.id')] || {};
-  const addr = pick(u, 'address') || pick(prop, 'address') || {};
-  const pics = pick(u, 'listing.pictures', 'listing.photos', 'pictures', 'photos') || [];
+  const own = pick(u, 'address') || {};
+  const addr = (u.addressSameAsProperty || !pick(own, 'city', 'street1')) ? (pick(prop, 'address') || own) : own;
+  const pics = [].concat(pick(u, 'pictures', 'listing.pictures', 'listing.photos', 'photos') || []).sort((a, b) => ((a && a.rank) || 0) - ((b && b.rank) || 0));
   const photo = Array.isArray(pics)
     ? pics.map((p) => (typeof p === 'string' ? p : pick(p, 'url', 'fileUrl', 'thumbnailUrl', 'src'))).find((x) => typeof x === 'string' && /^https:\/\//.test(x))
     : undefined;
@@ -62,12 +63,12 @@ function toListing(u, propsById) {
     title: pick(u, 'listing.title', 'name') || pick(prop, 'name') || 'Rental home',
     area: pick(addr, 'city') || 'Tucson',
     street: pick(addr, 'street1', 'street', 'line1') || '',
-    rent: num(pick(u, 'listing.rent', 'listing.price', 'marketRent', 'rent')),
+    rent: num(pick(u, 'rentalApplicationListing.rent', 'listing.rent', 'listing.price', 'marketRent', 'rent')),
     beds: num(pick(u, 'beds', 'bedrooms', 'listing.beds')),
     baths: num(pick(u, 'baths', 'bathrooms', 'listing.baths')),
     size: num(pick(u, 'size', 'squareFeet', 'listing.size')),
-    available: pick(u, 'listing.dateAvailable', 'listing.availableDate', 'dateAvailable') || null,
-    description: String(pick(u, 'listing.description', 'description') || '').slice(0, 400),
+    available: pick(u, 'rentalApplicationListing.dateAvailable', 'listing.dateAvailable', 'listing.availableDate', 'dateAvailable') || null,
+    description: String(pick(u, 'rentalApplicationListing.description', 'listing.description', 'description') || '').slice(0, 400),
     photo: photo || null,
   };
 }
@@ -81,8 +82,11 @@ export default async (req) => {
   if (diag) {
     if (!key) return new Response(JSON.stringify({ configured: false }), { headers: noStore });
     try {
-      const units = await get('/units?page_size=1', key);
-      return new Response(JSON.stringify({ configured: true, ok: true, units: keysOf(units) }, null, 1), { headers: noStore });
+      const all = await getAll('/units', key);
+      const counts = { units: all.length, active: all.filter((u) => pick(u, 'active') !== false).length, listed: all.filter(isListed).length,
+        withPictures: all.filter((u) => (pick(u, 'pictures') || []).length).length };
+      const sample = all.find(isListed) || all[0];
+      return new Response(JSON.stringify({ configured: true, ok: true, counts, listedUnitFields: keysOf(sample) }, null, 1), { headers: noStore });
     } catch (e) {
       return new Response(JSON.stringify({ configured: true, ok: false, error: String(e.message).slice(0, 120) }), { headers: noStore });
     }
