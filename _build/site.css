@@ -353,3 +353,6 @@ body:has(.search.dock) footer { padding-bottom: 124px; }
 .hero-badge { flex: none; width: clamp(150px, 17vw, 230px); aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .hero-badge img { width: 74%; height: auto; }
 @media (max-width: 600px) { .hero-badge { width: 120px; } }
+
+/* Hero tag list removed */
+.hero-grid { grid-template-columns: 1fr !important; }
