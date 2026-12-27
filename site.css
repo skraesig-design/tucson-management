@@ -334,3 +334,6 @@ body:has(.search.dock) footer { padding-bottom: 124px; }
   .logos .logo-row img.sq { height: auto; max-height: 50px; }
   .logos .logo-row img.tar { height: auto; max-height: 34px; }
 }
+
+.sent.err { border-left-color: var(--red); }
+.form .btn:disabled { opacity: .7; cursor: wait; }

@@ -161,7 +161,10 @@
           <div class="hours">Open Monday through Sunday, 8am to 7pm</div>
         </div>
       </div>
-      <form class="form" id="contact-form">
+      <form class="form" id="contact-form" name="contact" method="POST" action="/contact/index.html" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="contact">
+        <input type="hidden" name="subject" value="New message from the Tucson Management website">
+        <p hidden><label>Leave this empty: <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <h3>Send a message</h3>
         <div class="row">
           <label class="field" for="c-name"><span>Name</span><input id="c-name" name="name" type="text" autocomplete="name" required></label>
@@ -174,9 +177,10 @@
           <label><input type="radio" id="r-owner" name="role" value="Landlord / owner"> Landlord / owner</label>
           <label><input type="radio" id="r-pro" name="role" value="Broker / agent"> Broker / agent</label>
         </fieldset>
-        <label class="field" for="c-msg"><span>Message</span><textarea id="c-msg" name="message" placeholder="Tell us about the property or the home you're looking for."></textarea></label>
+        <label class="field" for="c-msg"><span>Message</span><textarea id="c-msg" name="message" required placeholder="Tell us about the property or the home you're looking for."></textarea></label>
         <button class="btn" type="submit">Send message</button>
-        <div class="sent" id="sent" hidden>Thanks. This preview doesn't send messages yet; on the live site this form will go straight to Dennis.</div>
+        <div class="sent" id="sent" role="status" hidden>Thanks, your message is on its way to Dennis. He'll get back to you soon.</div>
+        <div class="sent err" id="send-error" role="alert" hidden>Your message didn't go through. Please try again, or call (520) 440-6342 for tenants or (520) 331-1962 for landlords.</div>
       </form>
     </div>
   </section>

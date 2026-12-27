@@ -10,7 +10,15 @@
     location.href = sf.getAttribute('data-target');
   });
   var cf = document.getElementById('contact-form');
-  if (cf) cf.addEventListener('submit', function (e) { e.preventDefault(); document.getElementById('sent').hidden = false; });
+  if (cf) cf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = document.getElementById('sent'), bad = document.getElementById('send-error'), btn = cf.querySelector('button[type="submit"]');
+    ok.hidden = true; bad.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(cf)).toString() })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); cf.reset(); ok.hidden = false; })
+      .catch(function () { bad.hidden = false; })
+      .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
+  });
 
   /* Rentals filter */
   var rf = document.getElementById('rent-filter');
