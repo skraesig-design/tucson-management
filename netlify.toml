@@ -4,3 +4,28 @@
 
 [functions]
   directory = "netlify/functions"
+
+# we-help-u-manage.com is a domain alias that forwards to tucsonmgmt.com
+[[redirects]]
+  from = "https://we-help-u-manage.com/*"
+  to = "https://tucsonmgmt.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://we-help-u-manage.com/*"
+  to = "https://tucsonmgmt.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.we-help-u-manage.com/*"
+  to = "https://tucsonmgmt.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.we-help-u-manage.com/*"
+  to = "https://tucsonmgmt.com/:splat"
+  status = 301
+  force = true
