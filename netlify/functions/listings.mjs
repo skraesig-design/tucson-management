@@ -73,15 +73,22 @@ function toListing(u, propsById) {
 }
 
 export default async (req) => {
-  const key = process.env.DOORLOOP_API_KEY;
+  const key = (process.env.DOORLOOP_API_KEY || '').trim();
   const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' };
-  if (!key) return new Response(JSON.stringify({ error: 'not_configured', listings: [] }), { status: 503, headers });
-  try {
-    const url = new URL(req.url);
-    if (url.searchParams.get('shape')) {
+  const diag = new URL(req.url).searchParams.get('shape');
+  const noStore = { ...headers, 'Cache-Control': 'no-store' };
+  // Diagnostic mode always answers 200 so the status can be read; it never returns values, only names and status codes.
+  if (diag) {
+    if (!key) return new Response(JSON.stringify({ configured: false }), { headers: noStore });
+    try {
       const units = await get('/units?page_size=1', key);
-      return new Response(JSON.stringify({ units: keysOf(units) }, null, 1), { headers: { ...headers, 'Cache-Control': 'no-store' } });
+      return new Response(JSON.stringify({ configured: true, ok: true, units: keysOf(units) }, null, 1), { headers: noStore });
+    } catch (e) {
+      return new Response(JSON.stringify({ configured: true, ok: false, error: String(e.message).slice(0, 120) }), { headers: noStore });
     }
+  }
+  if (!key) return new Response(JSON.stringify({ error: 'not_configured', listings: [] }), { status: 503, headers: noStore });
+  try {
     const [units, props] = await Promise.all([getAll('/units', key), getAll('/properties', key).catch(() => [])]);
     const propsById = Object.fromEntries(props.map((p) => [String(pick(p, 'id', '_id')), p]));
     const listings = units.filter((u) => pick(u, 'active') !== false && isListed(u)).map((u) => toListing(u, propsById));
