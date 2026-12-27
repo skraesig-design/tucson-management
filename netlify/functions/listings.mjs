@@ -86,7 +86,19 @@ export default async (req) => {
       const counts = { units: all.length, active: all.filter((u) => pick(u, 'active') !== false).length, listed: all.filter(isListed).length,
         withPictures: all.filter((u) => (pick(u, 'pictures') || []).length).length };
       const sample = all.find(isListed) || all[0];
-      return new Response(JSON.stringify({ configured: true, ok: true, counts, listedUnitFields: keysOf(sample) }, null, 1), { headers: noStore });
+      const props = await getAll('/properties', key).catch(() => []);
+      const propsById = Object.fromEntries(props.map((p) => [String(pick(p, 'id', '_id')), p]));
+      const host = (x) => { try { const h = new URL(x).hostname; return h; } catch { return 'not-a-url'; } };
+      const picInfo = (arr) => [].concat(arr || []).map((p) => ({
+        keys: p && typeof p === 'object' ? Object.keys(p) : typeof p,
+        url: p && p.url ? { host: host(p.url), hasUndefined: /undefined|null/.test(p.url), length: p.url.length } : null,
+        hasFileId: !!(p && p.fileId),
+      }));
+      const listedPictures = all.filter(isListed).map((u, i) => {
+        const prop = propsById[pick(u, 'property')] || {};
+        return { n: i + 1, unitPictures: picInfo(u.pictures), propertyPictures: picInfo(prop.pictures), propertyKeys: Object.keys(prop) };
+      });
+      return new Response(JSON.stringify({ configured: true, ok: true, counts, listedPictures }, null, 1), { headers: noStore });
     } catch (e) {
       return new Response(JSON.stringify({ configured: true, ok: false, error: String(e.message).slice(0, 120) }), { headers: noStore });
     }
