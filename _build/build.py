@@ -54,6 +54,7 @@ def footer(R):
     <img src="{R}img/crpm.png" alt="CRPM, Certified Residential Property Manager" width="416" height="265">
     <img src="{R}img/narpm.png" alt="NARPM" width="431" height="211">
     <img src="{R}img/help-u-manage.png" alt="Help-U-Manage" width="674" height="389">
+    <img src="{R}img/nhum.png" alt="National Help-U-Manage" width="462" height="258">
     <img class="sq" src="{R}img/equal-housing.png" alt="Equal Housing Opportunity" width="236" height="240">
     <img class="sq" src="{R}img/realtor.png" alt="Realtor" width="216" height="234">
     </div>
